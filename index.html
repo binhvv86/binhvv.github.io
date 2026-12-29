@@ -191,7 +191,7 @@ function eng(){const key=stKey()+'#'+S.dates.slice().sort().join(',')+'#'+S.subs
  return ECACHE[key]=X}
 const TT=v=>['AO','AV','AZ','BC','BG','BK','BN'].reduce((s,k)=>s+(v[k]||0),0);
 
-const pp=(v,t)=>`<span class="c ${v>=prog?'ok':'bad'}">${t||P(v)}</span>`,lvOn=()=>!!S.lv[S.tab],lvBtn=on=>`<button type="button" class="lvb" data-lv="${on?0:1}">${on?'⬅ Về bảng tổng hợp':'📋 Xem theo d.sách KH'}</button>`,lvScope=()=>S.nvs.length?S.nvs.map(Number):(S.lvNV!=null?[S.lvNV]:nvSet());S.lv={};S.lvNV=null;
+const pp=(v,t)=>`<span class="c ${v>=prog?'ok':'bad'}">${t||P(v)}</span>`,lvOn=()=>!!S.lv[S.tab],lvBtn=(on,lb)=>`<button type="button" class="lvb" data-lv="${on?0:1}">${on?'⬅ Về bảng tổng hợp':(lb||'📋 Xem theo d.sách KH')}</button>`,lvScope=()=>S.nvs.length?S.nvs.map(Number):(S.lvNV!=null?[S.lvNV]:nvSet());S.lv={};S.lvNV=null;
 function custList(i,j){const r=X.rows[i],k=K[j];
  let L=X.cus.filter(c=>c[0]==i&&c[5][j]!='-'&&dayOk(c[3]));const a=L.filter(c=>c[5][j]=='1').length,b=L.length-a;
  L=L.filter(c=>resOk(c[5][j]=='1'));L.sort((x,y)=>cmpD(x[3],y[3])||cmpC(x[1],y[1]));
@@ -401,15 +401,18 @@ function nhHtml(all,ix){const SB=E.sub,n=SB.length,mat=ix.map(()=>({so:new Array
 /* ---------- ASO Active ---------- */
 function aRows(withSt){const q=nz(S.q2).trim();return X.aso.filter(x=>nvIn(x[0])&&dayOk(x[4])&&(!S.wards.length||S.wards.includes(x[9]))&&(!S.at.length||S.at.includes(x[8]))&&(!S.aks.length||S.aks.includes(x[3]==1?'OFF':x[3]==2?'ON':'-'))&&(!q||nz(x[2]).includes(q)||x[1].includes(q))&&(!withSt||((!S.as.length||S.as.includes(String(x[5])))&&resOk(x[5]==1))))}
 let MOB=null,MOBK='';
-function aoTbl(all,fm){const m=E.tr.m,n=m.length,cur=n-1,key=S.sts.join(',')+'#'+S.subs.join(',');
+function aoTbl(all,fm,lst){const m=E.tr.m,n=m.length,cur=n-1,key=S.sts.join(',')+'#'+S.subs.join(',');
  if(!MOB||MOBK!=key){MOB=new Map();MOBK=key;const so=S.sts.length?new Set(S.sts.map(Number)):null,sb=S.subs.length?new Set(S.subs.map(Number)):null;
   E.tr.recs.forEach(r=>{if(so&&!so.has(r[2]))return;if(sb&&!sb.has(r[3]))return;let a=MOB.get(r[0]);if(!a)MOB.set(r[0],a=new Float64Array(n));a[r[1]]+=r[5]})}
- const z=new Float64Array(n),g=(a,k)=>k>=0?a[k]:0,L=[];
- all.forEach(x=>{const a=MOB.get(X.asoIdx.get(x))||z,t1=g(a,cur-1),t2=g(a,cur-2),t3=g(a,cur-3),n3=t1+t2+t3<=0,n4=n3&&g(a,cur-4)<=0;L.push([x,x[6],t1,t2,t3,n3,n4])});
- L.sort((p,q)=>p[0][0]-q[0][0]||cmpD(p[0][4],q[0][4])||cmpC(p[0][1],q[0][1]));
- const c3=L.filter(l=>l[5]).length,c4=L.filter(l=>l[6]).length,mm=k=>m[cur-k]||'',y=v=>v?'<span class="c bad">Chưa mua</span>':'–';
- const rg=(a,b)=>mm(a)&&mm(b)?mm(a)+' - '+mm(b):'';
- return `<div class="cd2">${lvBtn(false)}<h3>ASO Active theo ĐDKD (${L.length} quầy) <span class="sub">· 3T chưa mua: ${c3} · 4T chưa mua: ${c4} · gồm cả quầy mở mới</span></h3><div class="sc2" style="max-height:560px"><table><thead><tr><th>Nhân viên</th><th>Thứ</th><th>Mã KH</th><th>Tên KH</th><th>${mm(0)}<br><small>(T)</small></th><th>${mm(1)}<br><small>(T-1)</small></th><th>${mm(2)}<br><small>(T-2)</small></th><th>${mm(3)}<br><small>(T-3)</small></th><th>3T chưa mua<br><small>${rg(3,1)}</small></th><th>4T chưa mua<br><small>${rg(4,1)}</small></th></tr></thead><tbody>`+L.slice(0,2500).map(([x,a,b,c,d,e3,e4])=>`<tr><td class="l">${D.nv[x[0]]}</td><td>${dstr(x[4])}</td><td>${x[1]}</td><td class="l">${x[2]}</td><td>${a?fm(a):'–'}</td><td>${b?fm(b):'–'}</td><td>${c?fm(c):'–'}</td><td>${d?fm(d):'–'}</td><td>${y(e3)}</td><td>${y(e4)}</td></tr>`).join('')+(L.length?'':'<tr><td colspan="10">Không có quầy phù hợp</td></tr>')+'</tbody></table></div></div>'}
+ const z=new Float64Array(n),g=(a,k)=>k>=0?a[k]:0,A=[];
+ all.forEach(x=>{const a=MOB.get(X.asoIdx.get(x))||z,t1=g(a,cur-1),t2=g(a,cur-2),t3=g(a,cur-3),n3=t1+t2+t3<=0,n4=n3&&g(a,cur-4)<=0;A.push([x,x[6],t1,t2,t3,n3,n4])});
+ A.sort((p,q)=>p[0][0]-q[0][0]||cmpD(p[0][4],q[0][4])||cmpC(p[0][1],q[0][1]));
+ const c3=A.filter(l=>l[5]).length,c4=A.filter(l=>l[6]).length,L=lst?A.filter(l=>l[5]):A,one=new Set(A.map(l=>l[0][0])).size<=1;
+ const mm=k=>m[cur-k]||'',y=v=>v?'<span class="c bad">Chưa mua</span>':'–',k1=v=>v?nf.format(Math.round(v/1000)):'–',rg=(a,b)=>mm(a)&&mm(b)?mm(a)+' - '+mm(b):'';
+ const ncol=(one?0:1)+4+(lst?1:4)+2;
+ const th=`<thead><tr>${one?'':'<th>Nhân viên</th>'}<th>Thứ</th><th>Mã KH</th><th>Tên KH</th><th>${mm(0)}<br><small>(T)</small></th>${lst?'':`<th>${mm(1)}<br><small>(T-1)</small></th><th>${mm(2)}<br><small>(T-2)</small></th><th>${mm(3)}<br><small>(T-3)</small></th>`}<th>3T chưa mua<br><small>${rg(3,1)}</small></th><th>4T chưa mua<br><small>${rg(4,1)}</small></th></tr></thead>`;
+ const title=lst?`D.sách KH 3 tháng chưa mua (${L.length} quầy)`:`PSDS theo MCP (${L.length} quầy)`;
+ return `<div class="cd2">${lst?lvBtn(true):lvBtn(false,'📋 D.sách KH 3 tháng chưa mua')}<h3>${title} <span class="sub">· ĐVT: ngàn đồng${lst?'':` · 3T chưa mua: ${c3} · 4T chưa mua: ${c4} · gồm cả quầy mở mới`}</span></h3><div class="sc2" style="max-height:560px"><table>${th}<tbody>`+L.slice(0,2500).map(([x,a,b,c,d,e3,e4])=>`<tr>${one?'':`<td class="l">${D.nv[x[0]]}</td>`}<td>${dstr(x[4])}</td><td>${x[1]}</td><td class="l">${x[2]}</td><td>${k1(a)}</td>${lst?'':`<td>${k1(b)}</td><td>${k1(c)}</td><td>${k1(d)}</td>`}<td>${y(e3)}</td><td>${y(e4)}</td></tr>`).join('')+(L.length?'':`<tr><td colspan="${ncol}">Không có quầy phù hợp</td></tr>`)+'</tbody></table></div></div>'}
 function tab5(){const all=aRows(false),rows=aRows(true),fm=v=>nf.format(Math.round(v||0)),da=all.filter(x=>x[5]).length,ds=all.reduce((s,x)=>s+x[6],0);
  const ag=D.nv.map(()=>[0,0,0]);all.forEach(x=>{const a=ag[x[0]];a[0]++;a[1]+=x[5];a[2]+=x[6]});
  const ix=nvSet().filter(i=>ag[i][0]),sel=S.nvs.length==1?+S.nvs[0]:(S.ad==null?-1:S.ad);
@@ -424,8 +427,7 @@ function tab5(){const all=aRows(false),rows=aRows(true),fm=v=>nf.format(Math.rou
  const tot=ix.reduce((s,i)=>s.map((x,k)=>x+ag[i][k]),[0,0,0]);
  if(!lvOn())o+=aoTbl(all,fm);
  if(!lvOn())o+=nhHtml(all,ix);
- if(lvOn()){const L=[...(sel<0?rows:rows.filter(x=>x[0]==sel))].sort((a,b)=>a[0]-b[0]||cmpD(a[4],b[4])||cmpC(a[1],b[1]));
-  o+=`<div class="cd2">${lvBtn(true)}<h3>Danh sách quầy${sel>=0?' · '+D.nv[sel]:''} (${L.length})</h3><div class="sc2"><table><thead><tr>${sel<0?'<th>ĐDKD</th>':''}<th>Thứ</th><th>Mã KH</th><th>Tên quầy</th><th>Kênh</th><th>Thuộc tính VIP</th><th>Trạng thái</th><th>Doanh số sau CK</th></tr></thead><tbody>`+L.slice(0,600).map(x=>`<tr>${sel<0?`<td>${D.nv[x[0]]}</td>`:''}<td>${dstr(x[4])}</td><td>${x[7]==2?'🟢':x[7]==1?'🔴':''} ${x[1]}</td><td class="l">${x[2]}</td><td>${x[3]==1?'OFF':x[3]==2?'ON':'–'}</td><td>${x[8]}</td><td><span class="dot" style="background:${x[5]?'#16a34a':'#dc2626'}"></span>${x[5]?'Đã phát sinh':'Chưa phát sinh'}</td><td>${fm(x[6])}</td></tr>`).join('')+(L.length?'':'<tr><td colspan="8">Không có quầy phù hợp</td></tr>')+'</tbody></table></div><div class="sub" style="margin-top:6px">🟢 quầy có trưng bày đã chụp ≥1 bộ · 🔴 quầy có trưng bày nhưng chưa chụp.</div></div>'}
+ if(lvOn())o+=aoTbl(all,fm,1);
  return o+'</div>'}
 /* ---------- khung, bộ lọc, sự kiện ---------- */
 const DATES=[...new Set(E.ord.map(o=>o[2]))].sort().map(d=>[String(d),String(d).slice(6)+'/'+String(d).slice(4,6)]);
@@ -458,7 +460,7 @@ document.addEventListener('change',e=>{const t=e.target,m=t.dataset&&t.dataset.m
  if(m){const a=S[ARR[m]],v=t.value,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);const det=t.closest('details');det.querySelector('summary').textContent=sumTxt(det,a);det.classList.toggle('act',a.length>0&&a.length<det.querySelectorAll('input').length);if(m=='mnv'){S.d=null;S.wd=S.rd=S.ad=null}render();return}
  if(t.dataset&&t.dataset.an){S.an[t.dataset.an]=(t.dataset.an=='base'||t.dataset.an=='cur')?+t.value:t.value;render();return}
  if(t.id=='bz'){S.bz=t.checked;render()}});
-document.addEventListener('input',e=>{const t=e.target;if(t.type=='search')t.classList.toggle('act',!!t.value.trim());if(t.id=='q'){S.q=t.value;renderSearch()}if(t.id=='q2'){S.q2=t.value;if(t.value.trim())S.lv[S.tab]=1;render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.type=='search')t.classList.toggle('act',!!t.value.trim());if(t.id=='q'){S.q=t.value;renderSearch()}if(t.id=='q2'){S.q2=t.value;if(t.value.trim()&&S.tab!=5)S.lv[S.tab]=1;render()}});
 document.addEventListener('click',e=>{document.querySelectorAll('details.ms[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 $('tb').onclick=e=>{const t=e.target.closest('button');if(t){S.tab=+t.dataset.t;S.d=null;S.zi=null;S.lv={};S.lvNV=null;render()}};
 $('out').onclick=e=>{const zb=e.target.closest('.zb');if(zb){toggleZoom(zb);return}const lb=e.target.closest('[data-lv]');if(lb){S.lv[S.tab]=+lb.dataset.lv;if(!+lb.dataset.lv){S.wd=S.rd=S.ad=null;S.d=null;S.lvNV=null}render();return}const b=e.target.closest('button.d');
